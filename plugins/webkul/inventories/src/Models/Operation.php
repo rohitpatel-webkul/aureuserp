@@ -358,6 +358,14 @@ class Operation extends Model
             $operation->updateName();
         });
 
+        static::deleting(function (Operation $operation) {
+            $moves = $operation->moves()->get()->reject(fn (Move $move) => $move->state === MoveState::DONE);
+
+            if ($moves->isNotEmpty()) {
+                InventoryFacade::cancelMoves($moves);
+            }
+        });
+
         static::saved(function ($operation) {
             $operation->computeDeadline();
 
